@@ -37,6 +37,7 @@ export function ProductGallery({
           <img
             src={selected?.url || "/images/intro/chair-quilt.jpg"}
             alt={selected?.altText || productName}
+            decoding="async"
           />
           </button>
         ) : <img src="/images/intro/chair-quilt.jpg" alt={productName} />}
@@ -54,10 +55,10 @@ export function ProductGallery({
             >
               {item.mediaType === "video" ? (
                 item.posterUrl
-                  ? <img alt="" loading="lazy" src={item.posterUrl} />
+                  ? <img alt="" decoding="async" loading="lazy" src={item.posterUrl} />
                   : <span className="product-gallery__video-thumb" aria-hidden="true">▶</span>
               ) : (
-                <img loading="lazy" src={item.url} alt="" />
+                <img decoding="async" loading="lazy" src={item.url} alt="" />
               )}
             </button>
           ))}

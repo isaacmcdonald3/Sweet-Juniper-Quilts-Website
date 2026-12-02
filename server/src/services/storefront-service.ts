@@ -39,6 +39,22 @@ function one<T>(value: T | T[] | null | undefined): T | null {
   return Array.isArray(value) ? value[0] || null : value || null;
 }
 
+function mediaPosterUrl(
+  media: MediaRow,
+  poster: MediaRow | null | undefined,
+  cloudinary?: CloudinaryMediaClient,
+): string | null {
+  if (poster) {
+    return poster.cloudinary_public_id
+      ? cloudinary?.deliveryUrl(poster.cloudinary_public_id, "image") || poster.media_url
+      : poster.media_url;
+  }
+  if (media.media_type === "video" && media.cloudinary_public_id) {
+    return cloudinary?.videoPosterUrl(media.cloudinary_public_id) || null;
+  }
+  return null;
+}
+
 function mapCategory(category: {
   id: string;
   name: string;
@@ -90,11 +106,7 @@ function mapProduct(row: {
           ? cloudinary?.deliveryUrl(item.cloudinary_public_id, item.media_type) || item.media_url
           : item.media_url,
         altText: item.alt_text,
-        posterUrl: poster
-          ? poster.cloudinary_public_id
-            ? cloudinary?.deliveryUrl(poster.cloudinary_public_id, "image") || poster.media_url
-            : poster.media_url
-          : null,
+        posterUrl: mediaPosterUrl(item, poster, cloudinary),
         isPrimary: assignment.is_primary,
         sortOrder: assignment.sort_order,
       };
@@ -224,11 +236,7 @@ export function createStorefrontService(
             ? cloudinary?.deliveryUrl(item.cloudinary_public_id, item.media_type) || item.media_url
             : item.media_url,
           altText: item.alt_text,
-          posterUrl: poster
-            ? poster.cloudinary_public_id
-              ? cloudinary?.deliveryUrl(poster.cloudinary_public_id, "image") || poster.media_url
-              : poster.media_url
-            : null,
+          posterUrl: mediaPosterUrl(item, poster, cloudinary),
           isPrimary: false,
           sortOrder: 0,
         };

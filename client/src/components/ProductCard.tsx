@@ -12,6 +12,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
           className="product-card__image"
           src={image?.url || "/images/intro/chair-quilt.jpg"}
           alt={image?.altText || product.name}
+          decoding="async"
           loading="lazy"
         />
       </Link>

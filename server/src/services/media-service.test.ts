@@ -107,6 +107,7 @@ function createService(state: DeleteTestState) {
       if (state.cloudinaryFailure) throw new Error("Cloudinary unavailable");
     },
     deliveryUrl: () => "",
+    videoPosterUrl: () => "",
   } as CloudinaryMediaClient;
   return createMediaService(supabase, cloudinary, pino({ enabled: false }));
 }

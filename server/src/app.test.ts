@@ -446,3 +446,15 @@ test("Cloudinary upload validation rejects unsupported formats and oversized fil
     UploadValidationError,
   );
 });
+
+test("Cloudinary delivery uses mobile-compatible JPEG images and derives video posters", () => {
+  const cloudinary = createCloudinaryService({
+    cloudName: "test-cloud",
+    apiKey: "test-api-key",
+    apiSecret: "test-api-secret",
+    imageMaxBytes: 100,
+    videoMaxBytes: 100,
+  }, pino({ enabled: false }));
+  assert.match(cloudinary.deliveryUrl("gallery/photo", "image"), /f_jpg/);
+  assert.match(cloudinary.videoPosterUrl("gallery/video"), /video\/upload\/so_0\/.*\.jpg/);
+});

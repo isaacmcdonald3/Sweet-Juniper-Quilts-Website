@@ -79,7 +79,8 @@ export function GalleryPage({ data }: { data: StorefrontHomepage }) {
                   >
                     <img
                       alt={item.altText || ""}
-                      loading={isMobile ? "eager" : "lazy"}
+                      decoding="async"
+                      loading="lazy"
                       src={item.url}
                     />
                   </button>

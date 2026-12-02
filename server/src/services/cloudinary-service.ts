@@ -28,6 +28,7 @@ export interface CloudinaryMediaClient {
   delete(publicId: string, resourceType: CloudinaryResourceType): Promise<void>;
   deleteByAssetId(assetId: string, resourceType: CloudinaryResourceType): Promise<void>;
   deliveryUrl(publicId: string, resourceType: CloudinaryResourceType): string;
+  videoPosterUrl(publicId: string): string;
 }
 
 export interface CloudinaryCredentials {
@@ -147,12 +148,21 @@ export function createCloudinaryService(
           resourceType === "image"
             ? {
                 quality: "auto",
-                fetch_format: "auto",
+                fetch_format: "jpg",
                 width: 1600,
                 height: 1600,
                 crop: "limit",
               }
             : { quality: "auto" },
+      });
+    },
+    videoPosterUrl(publicId) {
+      if (!credentials) return "";
+      return cloudinary.url(publicId, {
+        secure: true,
+        resource_type: "video",
+        format: "jpg",
+        transformation: { start_offset: 0 },
       });
     },
   };
