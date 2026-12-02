@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { CatalogProductMedia } from "@sweet-juniper/shared";
 
@@ -22,8 +22,10 @@ export function FullscreenMediaViewer({
   const touchStartX = useRef<number | null>(null);
   const stateRef = useRef({ media, activeIndex, onIndexChange, onClose });
   stateRef.current = { media, activeIndex, onIndexChange, onClose };
+  const isOpen = activeIndex !== null && Boolean(media[activeIndex]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!isOpen) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
     const previousOverflow = document.body.style.overflow;
@@ -31,7 +33,7 @@ export function FullscreenMediaViewer({
     document.body.classList.add("fullscreen-media-open");
     document.body.style.overflow = "hidden";
     if (!dialog.open) dialog.showModal();
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     function handleKeyDown(event: KeyboardEvent) {
       const current = stateRef.current;
@@ -53,11 +55,11 @@ export function FullscreenMediaViewer({
       document.body.style.overflow = previousOverflow;
       document.body.classList.remove("fullscreen-media-open");
       if (dialog.open) dialog.close();
-      window.scrollTo(scrollPosition.x, scrollPosition.y);
+      window.requestAnimationFrame(() => window.scrollTo(scrollPosition.x, scrollPosition.y));
     };
-  }, []);
+  }, [isOpen]);
 
-  if (activeIndex === null || !media[activeIndex]) return null;
+  if (!isOpen || activeIndex === null) return null;
   const currentIndex = activeIndex;
   const selected = media[currentIndex];
   const isFirst = currentIndex === 0;

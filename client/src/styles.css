@@ -1321,7 +1321,7 @@ a {
 
 body.fullscreen-media-open .shop-header,
 body.fullscreen-media-open .shop-footer {
-  display: none;
+  display: none !important;
 }
 
 .fullscreen-media-viewer__stage {
