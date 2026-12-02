@@ -37,7 +37,7 @@ REQUIRED_TABLES = (
     "categories",
     "products",
     "product_media",
-    "homepage_media",
+    "media_library",
     "orders",
     "order_items",
     "payments",

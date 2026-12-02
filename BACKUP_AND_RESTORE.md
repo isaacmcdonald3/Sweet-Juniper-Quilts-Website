@@ -11,8 +11,11 @@ Each successful run exports PostgreSQL roles, the application schema and data,
 Supabase migration history, `supabase/config.toml`, the checked-in SQL migration
 files, and a Cloudinary media inventory. The archive manifest records each
 file's byte count and SHA-256 digest. The media inventory includes product and
-homepage media IDs, URLs, product association, type, primary-image status,
-poster references, and cleanup metadata.
+central-library media IDs, URLs, product associations, media type,
+primary-image status, poster references, and cleanup metadata. Each library
+asset has a library row and any product assignments have separate rows.
+Homepage and Gallery references are stored in `homepage_content` and are
+preserved in the PostgreSQL export; they are not separate Cloudinary assets.
 
 The database contains Cloudinary references only. The actual image and video
 files are not in PostgreSQL or these backups; keep the separate media drive
@@ -246,7 +249,8 @@ live store.
    assets from the separate media drive: re-upload through the Owner
    Dashboard, associate each upload with the correct product, restore media
    type/order/primary selection, and confirm the resulting URLs and asset IDs.
-   Homepage library assets must also be re-uploaded if they are missing.
+   Reassign any recovered assets to homepage or Gallery content using the
+   references preserved in `homepage_content`.
 9. After validation, delete the disposable test project only when you have
    confirmed it is not production and no longer need the drill. Record the
    restore-test date and outcome without storing any customer data in the

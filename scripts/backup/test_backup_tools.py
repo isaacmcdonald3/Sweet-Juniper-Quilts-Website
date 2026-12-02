@@ -153,6 +153,31 @@ class BackupToolsTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Data export is missing public.categories"):
                 create_archive(export_dir, root / "backup.tar.gz", root, "123", "https://example.test/run")
 
+    def test_backup_schema_and_inventory_use_central_media_library(self) -> None:
+        self.assertIn("media_library", REQUIRED_TABLES)
+        self.assertNotIn("homepage_media", REQUIRED_TABLES)
+
+        inventory_sql = (Path(__file__).parent / "export_media_inventory.sql").read_text(
+            encoding="utf-8"
+        )
+        workflow_path = (
+            Path(__file__).parents[2] / ".github" / "workflows" / "database-backup.yml"
+        )
+        workflow = workflow_path.read_text(encoding="utf-8")
+        self.assertIn("--file scripts/backup/export_media_inventory.sql", workflow)
+        self.assertIn("FROM public.media_library AS media", inventory_sql)
+        self.assertIn("assignment.media_library_id", inventory_sql)
+        self.assertIn("assignment.poster_media_library_id", inventory_sql)
+        self.assertNotIn("public.homepage_media", inventory_sql)
+        for removed_column in (
+            "assignment.cloudinary_asset_id",
+            "assignment.cloudinary_public_id",
+            "assignment.media_url",
+            "assignment.poster_url",
+            "assignment.deleted_at",
+        ):
+            self.assertNotIn(removed_column, inventory_sql)
+
     def test_archive_rejects_unredacted_audit_actor_ids(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             export_dir, _ = self.make_export(Path(temporary))

@@ -103,51 +103,8 @@ jobs:
         run: |
           set -euo pipefail
           psql "$SUPABASE_DB_URL" --no-psqlrc --set ON_ERROR_STOP=on --quiet \
-            --command "
-              COPY (
-                SELECT asset_scope, media_id, product_id, product_name, media_type,
-                       cloudinary_asset_id, cloudinary_public_id, media_url,
-                       poster_cloudinary_asset_id, poster_cloudinary_public_id,
-                       poster_url, is_primary, deleted_at, cleanup_pending_assets
-                FROM (
-                  SELECT
-                    'product'::text AS asset_scope,
-                    media.id::text AS media_id,
-                    product.id::text AS product_id,
-                    product.name::text AS product_name,
-                    media.media_type::text AS media_type,
-                    media.cloudinary_asset_id::text AS cloudinary_asset_id,
-                    media.cloudinary_public_id::text AS cloudinary_public_id,
-                    media.media_url::text AS media_url,
-                    media.poster_cloudinary_asset_id::text AS poster_cloudinary_asset_id,
-                    media.poster_cloudinary_public_id::text AS poster_cloudinary_public_id,
-                    media.poster_url::text AS poster_url,
-                    media.is_primary::boolean AS is_primary,
-                    media.deleted_at::text AS deleted_at,
-                    media.cleanup_pending_assets::text AS cleanup_pending_assets
-                  FROM public.product_media AS media
-                  JOIN public.products AS product ON product.id = media.product_id
-                  UNION ALL
-                  SELECT
-                    'homepage'::text,
-                    media.id::text,
-                    NULL::text,
-                    'Homepage library'::text,
-                    media.media_type::text,
-                    media.cloudinary_asset_id::text,
-                    media.cloudinary_public_id::text,
-                    media.media_url::text,
-                    NULL::text,
-                    NULL::text,
-                    NULL::text,
-                    false::boolean,
-                    media.deleted_at::text,
-                    media.cleanup_pending_assets::text
-                  FROM public.homepage_media AS media
-                ) AS inventory
-                ORDER BY asset_scope, product_name, media_id
-              ) TO STDOUT WITH CSV HEADER
-            " > "$BACKUP_WORK_DIR/cloudinary-media-inventory.csv"
+            --file scripts/backup/export_media_inventory.sql \
+            > "$BACKUP_WORK_DIR/cloudinary-media-inventory.csv"
 
       - name: Export audit history without Auth-user dependencies
         shell: bash
