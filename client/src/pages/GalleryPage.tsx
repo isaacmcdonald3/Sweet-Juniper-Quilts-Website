@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { CatalogProductMedia, StorefrontHomepage } from "@sweet-juniper/shared";
 import { FullscreenMediaViewer } from "../components/FullscreenMediaViewer";
@@ -11,7 +11,9 @@ import {
 } from "../utils/homepage-gallery";
 
 export function GalleryPage({ data }: { data: StorefrontHomepage }) {
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    () => window.matchMedia("(max-width: 760px)").matches,
+  );
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const home = getContentSection(data.content, "home");
   const selectedIds = galleryMediaIds(home.galleryMediaIds);
@@ -22,7 +24,6 @@ export function GalleryPage({ data }: { data: StorefrontHomepage }) {
   const media = displayedOrder
     .map((id) => mediaById.get(id))
     .filter((item): item is CatalogProductMedia => Boolean(item));
-  const mobilePositions = new Map(mobileOrder.map((id, index) => [id, index] as const));
   const savedDesktopColumns = galleryColumns(home.galleryDesktopColumns, 3);
   const desktopColumns = savedDesktopColumns === 1 ? 3 : savedDesktopColumns;
   const savedMobileColumns = galleryColumns(home.galleryMobileColumns, 2);
@@ -47,16 +48,11 @@ export function GalleryPage({ data }: { data: StorefrontHomepage }) {
       {media.length ? (
         <div className={`gallery-page__grid gallery-page__grid--columns-${desktopColumns} gallery-page__grid--mobile-columns-${mobileColumns}`}>
           {media.map((item, index) => {
-            const mobilePosition = mobilePositions.get(item.id) ?? mobileOrder.length;
-            const style: CSSProperties & { "--gallery-mobile-order": number } = {
-              "--gallery-mobile-order": mobilePosition,
-            };
             const shapeClass = `gallery-page__item--${galleryShape(home, "galleryDesktopShapes", item.id)} gallery-page__item--mobile-${galleryShape(home, "galleryMobileShapes", item.id)}`;
             return (
               <figure
                 className={`gallery-page__item ${shapeClass}`}
                 key={item.id}
-                style={style}
               >
                 {item.mediaType === "video" ? (
                   <video

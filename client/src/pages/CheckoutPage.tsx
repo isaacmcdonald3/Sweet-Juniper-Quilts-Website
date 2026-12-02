@@ -312,7 +312,7 @@ export function CheckoutPage() {
       <main className="page-main section-wrap checkout-page">
         <p className="eyebrow">THANK YOU</p>
         <h1>Your order is confirmed.</h1>
-        <p>Order #{receipt.orderNumber} · {formatPrice(receipt.total)}</p>
+        <p>Order #00{receipt.orderNumber} · {formatPrice(receipt.total)}</p>
         <p>Your payment was verified by PayPal and your order has been recorded.</p>
         <Link className="button button--primary" to="/catalog">Continue exploring</Link>
       </main>
@@ -333,7 +333,6 @@ export function CheckoutPage() {
       <div className="page-intro page-intro--compact">
         <p className="eyebrow">SECURE CHECKOUT</p>
         <h1>Shipping details</h1>
-        <p>{config?.configured && config.mode === "live" ? "PayPal Live checkout." : "PayPal Sandbox checkout."} Your payment is verified by our server before an order is confirmed.</p>
       </div>
       {config?.mode === "sandbox" && <p className="checkout-sandbox-note">Sandbox test checkout — no real payment will be taken.</p>}
       {error && <p className="owner-error" role="alert">{error}</p>}
@@ -356,7 +355,6 @@ export function CheckoutPage() {
                 <strong>{formatPrice(product.price * quantity)}</strong>
               </li>
             ))}</ul>
-            <p>These are estimates from the catalog. The server will re-check current prices and stock and show your exact total before PayPal approval.</p>
           </div>
           <button className="button button--primary checkout-form__wide" disabled={busy || !config?.configured} type="submit">
             {busy ? "Checking availability…" : "Review secure payment"}

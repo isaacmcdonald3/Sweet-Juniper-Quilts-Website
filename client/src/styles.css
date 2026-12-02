@@ -1346,6 +1346,16 @@ body.fullscreen-media-open .shop-footer {
   background: #141614;
 }
 
+.fullscreen-media-viewer__stage > img {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.fullscreen-media-viewer__stage > img:active {
+  cursor: grabbing;
+}
+
 .fullscreen-media-viewer__close,
 .fullscreen-media-viewer__nav {
   position: absolute;
@@ -1392,6 +1402,52 @@ body.fullscreen-media-open .shop-footer {
   padding: 0 0 18px;
   color: rgb(255 255 255 / 82%);
   font-size: 0.9rem;
+  text-align: center;
+}
+
+.fullscreen-media-viewer__zoom {
+  position: absolute;
+  z-index: 2;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  color: #fff;
+  background: rgb(20 22 20 / 85%);
+  transform: translateX(-50%);
+}
+
+.fullscreen-media-viewer__zoom button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.fullscreen-media-viewer__zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.fullscreen-media-viewer__zoom button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.fullscreen-media-viewer__zoom > span {
+  min-width: 4ch;
+  font-size: 0.85rem;
   text-align: center;
 }
 
@@ -1719,10 +1775,6 @@ body.fullscreen-media-open .shop-footer {
 
   .gallery-page__grid--mobile-columns-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .gallery-page__item {
-    order: var(--gallery-mobile-order);
   }
 
   .gallery-page__item--mobile-square { aspect-ratio: 1; }
