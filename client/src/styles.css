@@ -1856,8 +1856,32 @@ body.fullscreen-media-open .shop-footer {
   }
 
   .product-grid {
-    grid-template-columns: 1fr;
-    gap: 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .product-card__details {
+    padding: 11px 10px 13px;
+  }
+
+  .product-card__heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .product-card__heading h3 {
+    font-size: 0.96rem;
+  }
+
+  .product-card__price {
+    font-size: 0.88rem;
+  }
+
+  .product-card__taxonomy {
+    gap: 4px 8px;
+    margin-top: 6px;
+    font-size: 0.72rem;
   }
 
   .home-about {

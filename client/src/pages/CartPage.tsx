@@ -1,13 +1,47 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import type { CatalogProduct } from "@sweet-juniper/shared";
 import { formatPrice } from "../components/ProductCard";
 import { useCart } from "../hooks/cart-context";
-import { maximumQuantity } from "../hooks/cart-state";
+import { maximumQuantity, normalizeQuantity } from "../hooks/cart-state";
 import { fetchApiJson } from "../services/storefront-api";
 import { StarMark } from "../components/StarMark";
 
 interface CheckoutConfig {
   shippingAmount: number;
+}
+
+function CartQuantityInput({
+  product,
+  quantity,
+  onCommit,
+}: {
+  product: CatalogProduct;
+  quantity: number;
+  onCommit: (productId: string, value: number) => void;
+}) {
+  const [value, setValue] = useState(String(quantity));
+
+  useEffect(() => setValue(String(quantity)), [quantity]);
+
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      pattern="[0-9]*"
+      value={value}
+      aria-label={`Quantity of ${product.name}`}
+      onChange={(event) => {
+        const next = event.currentTarget.value;
+        if (/^\d*$/.test(next)) setValue(next);
+      }}
+      onBlur={() => {
+        const normalized = normalizeQuantity(value, maximumQuantity(product));
+        setValue(String(normalized));
+        onCommit(product.id, normalized);
+      }}
+    />
+  );
 }
 
 export function CartPage() {
@@ -54,13 +88,10 @@ export function CartPage() {
                   </div>
                   <label className="cart-item__quantity">
                     <span>Quantity</span>
-                    <input
-                      type="number"
-                      min={1}
-                      max={maximumQuantity(product)}
-                      value={quantity}
-                      aria-label={`Quantity of ${product.name}`}
-                      onChange={(event) => setQuantity(product.id, Number(event.target.value))}
+                    <CartQuantityInput
+                      onCommit={setQuantity}
+                      product={product}
+                      quantity={quantity}
                     />
                   </label>
                   <div className="cart-item__line-total">

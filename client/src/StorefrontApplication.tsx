@@ -23,7 +23,14 @@ export function StorefrontApplication({ data }: { data: StorefrontHomepage }) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target) return;
+      const headerHeight = document.querySelector(".shop-header")?.getBoundingClientRect().height || 0;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerHeight - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [location.hash, location.pathname]);
 
   return (

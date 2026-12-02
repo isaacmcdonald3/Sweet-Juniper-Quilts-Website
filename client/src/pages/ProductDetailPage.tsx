@@ -4,7 +4,7 @@ import type { CatalogProduct } from "@sweet-juniper/shared";
 import { ProductGallery } from "../components/ProductGallery";
 import { formatPrice } from "../components/ProductCard";
 import { useCart } from "../hooks/cart-context";
-import { maximumQuantity } from "../hooks/cart-state";
+import { maximumQuantity, normalizeQuantity } from "../hooks/cart-state";
 import { fetchApiJson } from "../services/storefront-api";
 
 export function ProductDetailPage() {
@@ -13,7 +13,7 @@ export function ProductDetailPage() {
   const [product, setProduct] = useState<CatalogProduct | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState("1");
   const [feedback, setFeedback] = useState("");
   const [addedQuantity, setAddedQuantity] = useState<number | null>(null);
   const addToBagDialog = useRef<HTMLDialogElement>(null);
@@ -63,9 +63,11 @@ export function ProductDetailPage() {
   const currentProduct = product;
 
   function addToBag() {
-    if (addItem(currentProduct, quantity)) {
+    const requestedQuantity = normalizeQuantity(quantity, maxQuantity);
+    setQuantity(String(requestedQuantity));
+    if (addItem(currentProduct, requestedQuantity)) {
       setFeedback("");
-      setAddedQuantity(quantity);
+      setAddedQuantity(requestedQuantity);
     } else {
       setFeedback("Please choose an available quantity.");
     }
@@ -94,18 +96,19 @@ export function ProductDetailPage() {
               Quantity
               <input
                 aria-label="Quantity"
-                type="number"
-                min={1}
-                max={maxQuantity}
+                inputMode="numeric"
+                pattern="[0-9]*"
+                type="text"
                 value={quantity}
                 disabled={unavailable}
                 onChange={(event) => {
-                  const next = Number(event.target.value);
-                  if (Number.isInteger(next) && next >= 1) {
-                    setQuantity(Math.min(next, maxQuantity));
+                  const next = event.currentTarget.value;
+                  if (/^\d*$/.test(next)) {
+                    setQuantity(next);
                     setFeedback("");
                   }
                 }}
+                onBlur={() => setQuantity((current) => String(normalizeQuantity(current, maxQuantity)))}
               />
             </label>
             <button className="button button--primary" disabled={unavailable} onClick={addToBag} type="button">

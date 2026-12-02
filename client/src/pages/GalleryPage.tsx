@@ -77,7 +77,11 @@ export function GalleryPage({ data }: { data: StorefrontHomepage }) {
                     onClick={() => setViewerIndex(index)}
                     type="button"
                   >
-                    <img alt={item.altText || ""} loading="lazy" src={item.url} />
+                    <img
+                      alt={item.altText || ""}
+                      loading={isMobile ? "eager" : "lazy"}
+                      src={item.url}
+                    />
                   </button>
                 )}
               </figure>

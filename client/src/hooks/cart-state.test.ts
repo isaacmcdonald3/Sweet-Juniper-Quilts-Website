@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { CatalogProduct } from "@sweet-juniper/shared";
-import { cartReducer, cartSubtotal } from "./cart-state";
+import { cartReducer, cartSubtotal, normalizeQuantity } from "./cart-state";
 
 const product: CatalogProduct = {
   id: "quilt-1",
@@ -37,4 +37,10 @@ test("cart quantities update and items can be removed", () => {
 test("a completed checkout clears all cart items", () => {
   const items = cartReducer([], { type: "add", product, quantity: 1 });
   assert.deepEqual(cartReducer(items, { type: "clear" }), []);
+});
+
+test("quantity input defaults blank values to one and caps values at inventory", () => {
+  assert.equal(normalizeQuantity("", 4), 1);
+  assert.equal(normalizeQuantity("3", 4), 3);
+  assert.equal(normalizeQuantity("9", 4), 4);
 });

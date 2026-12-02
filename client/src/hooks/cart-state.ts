@@ -17,6 +17,16 @@ export function maximumQuantity(product: CatalogProduct): number {
     : 99;
 }
 
+export function normalizeQuantity(value: string, maximum: number): number {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return 1;
+  const maxQuantity = Math.max(1, Math.floor(maximum));
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed)) return maxQuantity;
+  if (parsed < 1) return 1;
+  return Math.min(Math.floor(parsed), maxQuantity);
+}
+
 export function cartReducer(items: CartItem[], action: CartAction): CartItem[] {
   if (action.type === "clear") return [];
   if (action.type === "remove") {

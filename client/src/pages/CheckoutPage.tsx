@@ -373,7 +373,7 @@ export function CheckoutPage() {
           <div><span>Subtotal</span><strong>{formatPrice(Number(prepared.subtotal))}</strong></div>
           <div><span>Shipping</span><strong>{formatPrice(Number(prepared.shippingAmount))}</strong></div>
           <div className="checkout-review__total"><span>Total (USD)</span><strong>{formatPrice(Number(prepared.amount))}</strong></div>
-          <p>These prices and quantities were verified against the current database. Your items are held for 30 minutes while you complete PayPal checkout.</p>
+          <p>Your items are held for 30 minutes while you complete PayPal checkout.</p>
           {captureNeedsRetry ? (
             <button className="button button--primary" disabled={busy} onClick={() => void confirmPayment(prepared.paypalOrderId)} type="button">
               {busy ? "Verifying payment…" : "Retry payment verification"}
